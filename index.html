@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111d">
+  <title>Neon Run — Pocket Racer</title>
+  <style>
+    :root{color-scheme:dark;--cyan:#69f5ff;--pink:#ff4e91;--panel:rgba(7,17,29,.82);--line:rgba(255,255,255,.15)}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;user-select:none;-webkit-tap-highlight-color:transparent}
+    button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.09);padding:11px 16px;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+    button:hover{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.4);transform:translateY(-1px)}button:active{transform:scale(.97)}button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+    #game{position:relative;width:100%;height:100%;isolation:isolate;background:linear-gradient(#10213b,#142b3c 48%,#101722)}
+    canvas{display:block;width:100%;height:100%}
+    .hud{position:absolute;inset:0;pointer-events:none;padding:calc(18px + env(safe-area-inset-top)) 20px 20px;display:flex;flex-direction:column;justify-content:space-between}
+    .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.brand{font-weight:900;letter-spacing:.13em;font-size:12px;color:rgba(255,255,255,.74);text-shadow:0 2px 12px #000}.stats{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap}.pill{min-width:84px;padding:9px 13px;border:1px solid var(--line);border-radius:14px;background:var(--panel);backdrop-filter:blur(12px);text-align:center;box-shadow:0 8px 28px #0003}.pill small{display:block;font-size:9px;letter-spacing:.14em;color:#aab8ca}.pill strong{font-size:18px;font-variant-numeric:tabular-nums}.coin{color:#ffd666}.bottom-hud{display:flex;justify-content:space-between;align-items:end;gap:12px}.hint{font-size:11px;line-height:1.55;color:#d4deeb;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;backdrop-filter:blur(8px)}.hud-actions{pointer-events:auto;display:flex;gap:8px}.hud-actions button{padding:9px 13px;background:var(--panel);backdrop-filter:blur(8px)}
+    .overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:20px;background:rgba(3,8,16,.47);backdrop-filter:blur(5px)}.overlay.hidden{display:none}.card{width:min(440px,100%);max-height:min(90vh,760px);overflow:auto;border:1px solid rgba(255,255,255,.18);border-radius:26px;padding:clamp(22px,5vw,36px);background:linear-gradient(145deg,rgba(20,37,59,.96),rgba(7,15,27,.96));box-shadow:0 28px 90px #0009;text-align:center}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan)}h1{font-size:clamp(35px,8vw,60px);line-height:.95;margin:11px 0 12px;letter-spacing:-.06em}h2{font-size:26px;margin:6px 0 10px;letter-spacing:-.04em}.subtitle{color:#c1cede;line-height:1.55;font-size:14px;margin:0 auto 22px;max-width:330px}.primary{width:100%;background:linear-gradient(100deg,#16c6d3,#4e8dff);color:#06121e;border:0;font-weight:900;font-size:16px;padding:14px;border-radius:15px;box-shadow:0 8px 28px #16c6d333}.secondary-row{display:flex;gap:9px;margin-top:10px}.secondary-row button{flex:1}.tip{font-size:11px;color:#99a9bb;margin-top:17px}.result{font-size:14px;color:#c7d4e4;line-height:1.8;margin:16px 0 20px}.result b{color:#fff}.shop-list{display:grid;gap:10px;margin:17px 0;text-align:left}.car-option{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:10px;text-align:left;padding:11px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.045)}.car-option.selected{border-color:var(--cyan);background:rgba(105,245,255,.09)}.swatch{height:33px;border-radius:9px;box-shadow:inset 0 -7px 0 #0003}.car-name{font-weight:800;font-size:13px}.car-meta{font-size:10px;color:#aab8c8;margin-top:3px}.car-option button{padding:8px 10px;font-size:11px;white-space:nowrap}.shop-balance{font-weight:800;color:#ffd666}.shop-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.close-shop{padding:6px 10px}.mobile-controls{display:none;position:absolute;z-index:2;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);gap:18px;pointer-events:auto}.mobile-controls button{width:61px;height:53px;padding:0;border-radius:18px;font-size:24px;background:rgba(7,17,29,.65);backdrop-filter:blur(9px)}.toast{position:absolute;z-index:5;left:50%;top:24%;transform:translate(-50%,-10px);opacity:0;pointer-events:none;padding:10px 15px;border-radius:30px;background:rgba(6,16,28,.9);border:1px solid var(--line);font-size:13px;font-weight:800;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:650px){.hud{padding-left:12px;padding-right:12px}.brand{display:none}.pill{min-width:70px;padding:7px 9px}.pill strong{font-size:16px}.hint{max-width:62%;font-size:10px}.hud-actions button{font-size:11px;padding:8px 10px}.mobile-controls{display:flex}}
+    @media(max-height:520px){.hud{padding-top:8px;padding-bottom:8px}.mobile-controls{bottom:55px}.card{padding:18px}.subtitle{margin-bottom:12px}}
+  </style>
+</head>
+<body>
+  <main id="game" aria-label="Neon Run car game">
+    <canvas id="scene" aria-label="Road game view"></canvas>
+    <div class="hud">
+      <div class="topbar"><div class="brand">NEON RUN <span style="color:var(--cyan)">/ POCKET RACER</span></div><div class="stats">
+        <div class="pill"><small>DISTANCE</small><strong id="distance">0 m</strong></div>
+        <div class="pill"><small>RUN COINS</small><strong class="coin" id="runCoins">◈ 0</strong></div>
+        <div class="pill"><small>BEST</small><strong id="best">0 m</strong></div>
+      </div></div>
+      <div class="bottom-hud"><div class="hint">← → / A D to steer<br>Collect coins · dodge traffic</div><div class="hud-actions"><button id="shopHud" type="button">🚘 Garage</button><button id="pauseBtn" type="button">Ⅱ Pause</button></div></div>
+    </div>
+    <div class="mobile-controls"><button id="leftBtn" aria-label="Steer left">◀</button><button id="rightBtn" aria-label="Steer right">▶</button></div>
+    <div class="toast" id="toast"></div>
+    <section class="overlay" id="startScreen"><div class="card"><div class="eyebrow">A pocket-sized arcade racer</div><h1>NEON<br><span style="color:var(--cyan)">RUN</span></h1><p class="subtitle">Hit the road, weave through traffic, and scoop up coins. How far can you go?</p><button class="primary" id="startBtn">START YOUR ENGINE</button><div class="secondary-row"><button id="garageBtn">🚘 Garage</button><button id="soundBtn">🔊 Sound on</button></div><p class="tip">Keyboard: ← → or A / D &nbsp;·&nbsp; Mobile: tap arrows or swipe</p></div></section>
+    <section class="overlay hidden" id="pauseScreen"><div class="card"><div class="eyebrow">Pit stop</div><h2>Race paused</h2><p class="subtitle">Catch your breath. The road isn't going anywhere.</p><button class="primary" id="resumeBtn">RESUME RACE</button><div class="secondary-row"><button id="pauseGarageBtn">🚘 Garage</button><button id="quitBtn">End run</button></div></div></section>
+    <section class="overlay hidden" id="gameOverScreen"><div class="card"><div class="eyebrow">Race complete</div><h2>Nice driving!</h2><div class="result" id="results"></div><button class="primary" id="againBtn">RACE AGAIN</button><div class="secondary-row"><button id="resultGarageBtn">🚘 Garage</button><button id="homeBtn">Main menu</button></div></div></section>
+    <section class="overlay hidden" id="shopScreen"><div class="card"><div class="shop-head"><div style="text-align:left"><div class="eyebrow">Your collection</div><h2 style="margin-bottom:0">Garage</h2></div><button class="close-shop" id="closeShop">✕</button></div><p class="subtitle" style="margin:8px 0 0;text-align:left">Pick your ride. Earn coins in a run to unlock more cars.</p><p class="shop-balance">Wallet: ◈ <span id="wallet">0</span></p><div class="shop-list" id="carList"></div></div></section>
+  </main>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const cars = [
+    {id:'starter',name:'Street Comet',color:'#f5f7ff',price:0,stat:'Balanced starter'},
+    {id:'volt',name:'Volt Runner',color:'#27e0d0',price:60,stat:'A bright city streak'},
+    {id:'sunset',name:'Sunset GT',color:'#ff6b45',price:140,stat:'Built for the long run'},
+    {id:'royal',name:'Royal Rush',color:'#b77cff',price:260,stat:'A little extra legendary'},
+    {id:'gold',name:'Gold Standard',color:'#ffd34e',price:450,stat:'The ultimate road flex'}
+  ];
+  const defaults = {coins:0,best:0,owned:['starter'],selected:'starter',sound:true};
+  let save = loadSave();
+  let W=0,H=0,dpr=1,state='menu',last=0,worldTime=0,distance=0,runCoins=0,speed=0;
+  let lane=1,playerX=1,objects=[],spawnTimer=.5,coinTimer=1.1,shake=0,flash=0;
+  let audioCtx=null,toastTimer=0,skyStars=[];
+  const lanes=[-1,0,1];
+  function loadSave(){try{return {...defaults,...JSON.parse(localStorage.getItem('neon-run-save')||'{}')}}catch{return {...defaults}}}
+  function persist(){try{localStorage.setItem('neon-run-save',JSON.stringify(save))}catch{}}
+  function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=window.innerWidth;H=window.innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);skyStars=Array.from({length:60},()=>({x:Math.random()*W,y:Math.random()*H*.48,r:Math.random()*1.5+.25,a:Math.random()*.55+.2}));}
+  window.addEventListener('resize',resize);resize();
+  function sound(freq=600,dur=.07,type='sine',gain=.035){if(!save.sound)return;try{audioCtx ||= new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(gain,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur)}catch{}}
+  function showToast(text){const el=$('toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),1250)}
+  function updateHud(){$('distance').textContent=Math.floor(distance)+' m';$('runCoins').textContent='◈ '+runCoins;$('best').textContent=save.best+' m'}
+  function setScreen(name){for(const id of ['startScreen','pauseScreen','gameOverScreen','shopScreen'])$(id).classList.toggle('hidden',id!==name)}
+  function resetRun(){distance=0;runCoins=0;speed=260;lane=1;playerX=1;objects=[];spawnTimer=.45;coinTimer=.85;shake=0;flash=0;updateHud()}
+  function startRun(){resetRun();state='running';setScreen('none');sound(520,.1);last=performance.now()}
+  function endRun(){if(state!=='running')return;state='over';const earned=runCoins;save.coins+=earned;save.best=Math.max(save.best,Math.floor(distance));persist();updateHud();$('results').innerHTML=`You drove <b>${Math.floor(distance)} m</b><br>Collected <b>◈ ${earned}</b> coins<br>Wallet: <b>◈ ${save.coins}</b>`;setScreen('gameOverScreen');sound(180,.25,'triangle',.05)}
+  function pause(){if(state!=='running')return;state='paused';setScreen('pauseScreen')}
+  function resume(){if(state!=='paused')return;state='running';setScreen('none');last=performance.now()}
+  function move(dir){if(state!=='running')return;lane=Math.max(0,Math.min(2,lane+dir));sound(380,.035,'triangle',.016)}
+  function openShop(){const previous=state; if(state==='running'){state='paused';window.shopReturn='pause'}else window.shopReturn=previous;renderShop();setScreen('shopScreen')}
+  function closeShop(){const back=window.shopReturn||'menu';if(back==='pause'){state='paused';setScreen('pauseScreen')}else if(back==='over'){state='over';setScreen('gameOverScreen')}else{state='menu';setScreen('startScreen')}}
+  function renderShop(){const list=$('carList');$('wallet').textContent=save.coins;list.innerHTML='';for(const car of cars){const owned=save.owned.includes(car.id),selected=save.selected===car.id;const row=document.createElement('div');row.className='car-option'+(selected?' selected':'');const swatch=document.createElement('div');swatch.className='swatch';swatch.style.background=car.color;const info=document.createElement('div');info.innerHTML=`<div class="car-name">${car.name}${selected?' · ACTIVE':''}</div><div class="car-meta">${car.stat}</div>`;const button=document.createElement('button');button.textContent=selected?'Selected':owned?'Choose':`◈ ${car.price}`;button.disabled=selected||(!owned&&save.coins<car.price);button.addEventListener('click',()=>{if(!owned){save.coins-=car.price;save.owned.push(car.id);sound(850,.12);showToast(`${car.name} unlocked!`)}save.selected=car.id;persist();renderShop();updateHud()});row.append(swatch,info,button);list.append(row)}}
+  $('startBtn').onclick=startRun;$('againBtn').onclick=startRun;$('resumeBtn').onclick=resume;$('pauseBtn').onclick=pause;$('garageBtn').onclick=openShop;$('shopHud').onclick=openShop;$('pauseGarageBtn').onclick=openShop;$('resultGarageBtn').onclick=openShop;$('closeShop').onclick=closeShop;$('quitBtn').onclick=()=>{state='menu';setScreen('startScreen')};$('homeBtn').onclick=()=>{state='menu';setScreen('startScreen')};$('soundBtn').onclick=()=>{save.sound=!save.sound;persist();$('soundBtn').textContent=save.sound?'🔊 Sound on':'🔇 Sound off';if(save.sound)sound(700,.08)};
+  $('leftBtn').addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});$('rightBtn').addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
+  window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight',' ','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')move(-1);if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')move(1);if(e.key==='Escape'||e.key.toLowerCase()==='p'){if(state==='running')pause();else if(state==='paused')resume()}if(e.key===' '&&state==='menu')startRun()});
+  let touchStart=null;canvas.addEventListener('pointerdown',e=>{touchStart=e.clientX});canvas.addEventListener('pointerup',e=>{if(touchStart!==null&&state==='running'){const dx=e.clientX-touchStart;if(Math.abs(dx)>28)move(dx<0?-1:1)}touchStart=null});
+  function roadGeometry(){const horizon=H*.37;return {horizon,bottom:H+30,center:W*.5,curve:Math.sin(worldTime*.00045)*Math.min(W*.035,24)}}
+  function roadAt(z){const g=roadGeometry();const zz=Math.max(0,Math.min(1,z));const y=g.horizon+(g.bottom-g.horizon)*zz*zz;const half=W*(.075+.36*zz);const curve=g.curve*zz;return {x:g.center+curve,y,half,scale:.16+.95*zz}}
+  function laneX(l,z){const r=roadAt(z);return r.x+lanes[l]*r.half*.62}
+  function polygon(points,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}
+  function drawBackground(){const g=roadGeometry();const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#10203e');sky.addColorStop(.53,'#344e67');sky.addColorStop(.54,'#192a35');sky.addColorStop(1,'#101820');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+    for(const s of skyStars){ctx.globalAlpha=s.a;ctx.fillStyle='#d9f4ff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+    const sunX=W*.77,sunY=g.horizon*.57;const glow=ctx.createRadialGradient(sunX,sunY,5,sunX,sunY,Math.min(W,H)*.2);glow.addColorStop(0,'rgba(255,149,116,.36)');glow.addColorStop(1,'rgba(255,149,116,0)');ctx.fillStyle=glow;ctx.fillRect(sunX-W*.2,sunY-W*.2,W*.4,W*.4);ctx.fillStyle='#ffd2aa';ctx.beginPath();ctx.arc(sunX,sunY,Math.min(W,H)*.045,0,Math.PI*2);ctx.fill();
+    // layered skyline gives the road a sense of depth without external art assets
+    for(let layer=0;layer<2;layer++){const base=g.horizon+layer*16;const unit=layer?42:31;ctx.fillStyle=layer?'#172d3a':'#203848';let seed=layer?17:5;for(let x=-unit;x<W+unit;x+=unit){seed=(seed*9301+49297)%233280;const h=18+(seed/233280)*(layer?88:55);const w=unit*(.7+(seed%17)/50);ctx.fillRect(x,base-h,w,h);if(layer===0&&w>20){ctx.fillStyle='rgba(255,210,136,.3)';for(let wy=base-h+8;wy<base-4;wy+=12)ctx.fillRect(x+6,wy,2,3);ctx.fillStyle='#203848'}}}
+    // distant roadside trees
+    for(let i=0;i<8;i++){const x=((i*173+worldTime*.015)%(W+80))-40;const y=g.horizon+15+(i%3)*7;ctx.fillStyle='#142d31';ctx.beginPath();ctx.moveTo(x,y-38);ctx.lineTo(x-15,y+4);ctx.lineTo(x+15,y+4);ctx.fill();ctx.fillRect(x-2,y,4,10)}
+  }
+  function drawRoad(){const top=roadAt(0),bottom=roadAt(1);polygon([[top.x-top.half,top.y],[top.x+top.half,top.y],[bottom.x+bottom.half,bottom.y],[bottom.x-bottom.half,bottom.y]],'#292f39');
+    // neon road shoulders
+    const stripe=(worldTime*.00035)%1;for(let i=0;i<12;i++){const z=((i/12+stripe)%1);const r=roadAt(z),next=roadAt(Math.min(1,z+.035));polygon([[r.x-r.half-3*z,r.y],[r.x-r.half+2*z,r.y],[next.x-next.half+2*z,next.y],[next.x-next.half-3*z,next.y]],i%2?'#ff4e91':'#62f4ff');polygon([[r.x+r.half-2*z,r.y],[r.x+r.half+3*z,r.y],[next.x+next.half+3*z,next.y],[next.x+next.half-2*z,next.y]],i%2?'#ff4e91':'#62f4ff')}
+    // lane dashes shrink toward the horizon
+    const offset=(worldTime*.00072)%1;for(const div of [-1/3,1/3])for(let i=0;i<13;i++){const z=((i/13+offset)%1),r=roadAt(z),next=roadAt(Math.min(1,z+.028+.04*z));const x=r.x+div*r.half;const x2=next.x+div*next.half;polygon([[x-1.2*z,r.y],[x+1.2*z,r.y],[x2+1.2*(z+.04),next.y],[x2-1.2*(z+.04),next.y]],'rgba(239,247,255,.73)')}
+    // road glow and subtle center reflection
+    const glow=ctx.createLinearGradient(0,top.y,0,bottom.y);glow.addColorStop(0,'rgba(105,245,255,.02)');glow.addColorStop(1,'rgba(105,245,255,.09)');ctx.fillStyle=glow;ctx.fillRect(top.x-top.half,top.y,top.half*2,bottom.y-top.y);
+  }
+  function roundedRect(x,y,w,h,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+  function drawPlayer(){const x=laneX(playerX,1),y=H*.82+Math.sin(worldTime*.012)*2;const car=cars.find(c=>c.id===save.selected)||cars[0],s=Math.min(W,H)*.0011;ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.shadowColor=car.color;ctx.shadowBlur=22;
+    // ground shadow
+    ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(0,22,47,17,0,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    // tires
+    roundedRect(-40,-20,15,48,6,'#090d14');roundedRect(25,-20,15,48,6,'#090d14');
+    // sculpted body and highlights
+    polygon([[-35,18],[-34,-20],[-23,-43],[-17,-54],[17,-54],[24,-39],[35,-20],[36,18],[25,28],[-25,28]],car.color);
+    polygon([[-23,-37],[-15,-50],[13,-50],[21,-37],[17,-22],[-19,-22]],'#7fd8ed');polygon([[-18,-47],[0,-49],[0,-23],[-19,-23]],'rgba(255,255,255,.34)');
+    polygon([[-30,8],[-25,-9],[25,-9],[30,8],[22,20],[-22,20]],'rgba(0,0,0,.16)');
+    roundedRect(-29,8,13,6,2,'#fff4c4');roundedRect(16,8,13,6,2,'#fff4c4');roundedRect(-26,18,12,5,2,'#ff315b');roundedRect(14,18,12,5,2,'#ff315b');
+    roundedRect(-7,-12,14,4,2,'rgba(255,255,255,.85)');ctx.restore();
+  }
+  function drawCoin(obj){const r=roadAt(obj.z),x=laneX(obj.lane,obj.z),size=10*r.scale+2;ctx.save();ctx.translate(x,r.y-size*1.1);ctx.scale(.72+Math.abs(Math.sin(worldTime*.008+obj.phase))*.28,1);ctx.shadowColor='#ffd34e';ctx.shadowBlur=15*r.scale;ctx.fillStyle='#ffd34e';ctx.beginPath();ctx.arc(0,0,size,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#fff0a1';ctx.lineWidth=Math.max(1,2*r.scale);ctx.stroke();ctx.fillStyle='#a86c14';ctx.font=`bold ${Math.max(7,size)}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('◈',0,0);ctx.restore()}
+  function drawTraffic(obj){const r=roadAt(obj.z),x=laneX(obj.lane,obj.z),scale=r.scale;const w=34*scale,h=50*scale;ctx.save();ctx.translate(x,r.y-h*.55);ctx.scale(scale,scale);ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(0,h*.62,23,8,0,0,Math.PI*2);ctx.fill();roundedRect(-20,-8,8,34,4,'#080c12');roundedRect(12,-8,8,34,4,'#080c12');polygon([[-17,14],[-16,-12],[-10,-26],[10,-26],[16,-12],[17,14],[11,20],[-11,20]],obj.color);polygon([[-11,-12],[-7,-23],[7,-23],[11,-12],[9,-4],[-9,-4]],'#8dc8d9');roundedRect(-13,10,7,4,2,'#ff435f');roundedRect(6,10,7,4,2,'#ff435f');ctx.restore()}
+  function drawObjects(){const visible=objects.slice().sort((a,b)=>a.z-b.z);for(const obj of visible){if(obj.z<0||obj.z>1.12)continue;if(obj.type==='coin')drawCoin(obj);else drawTraffic(obj)}}
+  function spawnTraffic(){const occupied=objects.filter(o=>o.type==='car'&&o.z<.18).map(o=>o.lane);const available=[0,1,2].filter(l=>!occupied.includes(l));if(!available.length)return;const l=available[Math.floor(Math.random()*available.length)];objects.push({type:'car',lane:l,z:0,color:['#ff684f','#56aaff','#b67bff','#f2f4f8','#60cf83'][Math.floor(Math.random()*5)]})}
+  function spawnCoins(){const l=Math.floor(Math.random()*3),count=3+Math.floor(Math.random()*2);for(let i=0;i<count;i++)objects.push({type:'coin',lane:l,z:-i*.075,phase:Math.random()*6})}
+  function update(dt){worldTime+=dt*1000;if(state!=='running')return;speed=Math.min(470,260+distance*.33);distance+=speed*dt*.035;playerX+=(lane-playerX)*Math.min(1,dt*11);spawnTimer-=dt;coinTimer-=dt;if(spawnTimer<=0){spawnTraffic();spawnTimer=Math.max(.48,1.08-distance*.0015)+Math.random()*.35}if(coinTimer<=0){spawnCoins();coinTimer=2.1+Math.random()*1.35}
+    for(const obj of objects)obj.z+=speed*dt/950;if(objects.length>120)objects=objects.filter(o=>o.z<1.1);else objects=objects.filter(o=>o.z<1.15);
+    for(let i=objects.length-1;i>=0;i--){const o=objects[i];if(o.z>.91&&o.z<1.05&&Math.abs(playerX-o.lane)<.38){if(o.type==='coin'){runCoins++;objects.splice(i,1);sound(880,.075,'sine',.03);updateHud()}else{shake=12;flash=.5;endRun();break}}}
+    shake=Math.max(0,shake-dt*28);flash=Math.max(0,flash-dt*2.4);updateHud();
+  }
+  function draw(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);drawBackground();drawRoad();drawObjects();drawPlayer();if(flash){ctx.fillStyle=`rgba(255,55,78,${flash*.28})`;ctx.fillRect(0,0,W,H)}ctx.restore();if(state==='menu'){ctx.fillStyle='rgba(105,245,255,.55)';ctx.font=`800 ${Math.max(12,W*.018)}px system-ui`;ctx.textAlign='center';ctx.fillText('TAP START TO DRIVE',W/2,H*.63)}}
+  function frame(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;update(dt);draw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+  updateHud();$('soundBtn').textContent=save.sound?'🔊 Sound on':'🔇 Sound off';
+})();
+</script>
+</body>
+</html>
